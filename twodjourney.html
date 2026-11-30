@@ -124,7 +124,7 @@
         #tooltip-name {
             font-size: 20px;
             font-weight: 400;
-            margin: 8px, 0;
+            margin: 8px 0;
         }
 
         #tooltip-description {
@@ -214,6 +214,62 @@
                     description
                 });
             }
+
+            canvas.addEventListener('mousemove', (event) => {
+                const rect = canvas.getBoundingClientRect();
+
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+
+                const position = getProgress() * 8;
+                    
+                const stageIndex = Math.min(
+                    Math.floor(position),
+                    7
+                );
+
+                const progress = position - stageIndex;
+
+                tooltip.style.opacity = '0';
+                canvas.style.cursor = 'default';
+
+                if (stageIndex !== 0 || progress > 0.50) {
+                    return;
+                 }
+
+                for (const object of interactiveObjects) {
+                    const distance = Math.hypot(
+                        x - object.x,
+                        y - object.y
+                    );
+
+                    if (distance <= object.radius) {
+                        tooltipType.textContent = object.type;
+                        tooltipName.textContent = object.name;
+                        tooltipDescription.textContent = object.description;
+
+                        tooltip.style.left = Math.max(
+                            0,
+                            Math.min(x + 20, canvas.width - 260)
+                        ) + 'px';
+
+                        tooltip.style.top = Math.max(
+                            0,
+                            Math.min(y + 20, canvas.height - tooltip.offsetHeight - 10)
+                        ) + 'px';
+
+                        tooltip.style.opacity = '1';
+                        canvas.style.cursor = 'pointer';
+
+                        break;
+                    }
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                tooltip.style.opacity = '0';
+                canvas.style.cursor = 'default';
+            });
 
             function drawBackground(progress) {
                 ctx.save();
@@ -502,25 +558,6 @@
                     'Moon',
                     'Diameter: 3,474 km. Average distance from Earth: 384,400 km.'
                 );
-
-                canvas.addEventListener('mousemove', (event) => {
-                    const rect = canvas.getBoundingClientRect();
-
-                    const x = event.clientX - rect.left;
-                    const y = event.clientY - rect.top;
-
-                    const position = getProgress() * 8;
-                    
-                    const stageIndex = Math.min(
-                        Math.floor(position),
-                        7
-                    );
-
-                    const progress = position - stageIndex;
-
-                    tooltip.style.opacity = '0';
-                    tooltip.style.cursor = 'default';
-                })
 
                 const eGlow= ctx.createRadialGradient(ex, cy, eR * 0.8, ex, cy, eR * 1.6);
                 eGlow.addColorStop(0, 'rgba(70, 150, 255, 0.15)');
